@@ -1,0 +1,200 @@
+    /* ── Shared ── */
+    body { min-height: 100vh; }
+
+    /* ── Pet Selector ── */
+    #pet-selector {
+      padding: 94px 20px 30px;   /* 64px fixed navbar + 30px gap, so the heading isn't hidden */
+      min-height: calc(100vh - 70px);
+    }
+    .selector-header { max-width: 900px; margin: 0 auto 22px; }
+    .selector-header h1 { font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 800; }
+    .selector-header p  { color: var(--muted); margin: 0; }
+
+    .pet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .pet-card {
+      position: relative; display: block; text-align: center; text-decoration: none; color: var(--text); cursor: pointer;
+      background: var(--surface); border: 1px solid transparent; border-radius: var(--r-panel); padding: 34px 16px 18px;
+    }
+    .pet-card:hover { background: var(--raised); color: var(--text); }
+    /* Collar tag: the ring the round picture hangs from */
+    .pet-card::before {
+      content: ''; position: absolute; left: 50%; top: 19px; width: 18px; height: 18px; margin-left: -9px;
+      border: 3px solid var(--line-strong); border-radius: 50%; box-sizing: border-box;
+    }
+
+    .pet-avatar, .pet-avatar-icon { width: 92px; height: 92px; border-radius: 50%; margin: 0 auto 12px; border: 4px solid var(--line-strong); background: var(--sunken); position: relative; }
+    .pet-avatar { object-fit: cover; display: block; }
+    .pet-avatar-icon { display: flex; align-items: center; justify-content: center; font-size: 2.4rem; }
+    .pet-name  { font-size: 1.25rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+    .pet-type  { font-size: .92rem; color: var(--muted); }
+    .pet-tracker { font-size: .85rem; color: var(--muted); }
+    .track-badge { display: block; margin-top: 14px; padding: 8px; border-radius: var(--r-control); background: var(--action); color: #fff; font-size: .92rem; font-weight: 600; }
+    .pet-card:hover .track-badge { background: var(--action-hover); }
+    .no-pets { text-align: center; color: var(--text); padding: 60px 20px; }
+    .no-pets .icon { font-size: 2.6rem; margin-bottom: 12px; color: var(--muted); }
+
+    /* ── Geofence Manager ── */
+    .gf-card {
+      background: var(--surface); border: none; border-radius: var(--r-panel);
+ overflow: hidden;
+    }
+    .gf-card-header {
+      padding: 14px 18px; font-weight: 700; font-size: .95rem;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--line);
+    }
+    .gf-card-header .count { background: var(--raised); color: var(--text); border-radius: var(--r-chip); padding: 1px 9px; font-size: .85rem; }
+
+    /* Pet banner: sits on the page, no box of its own */
+    .pet-banner { padding: 6px 0; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+    .pet-banner .who { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .pet-banner .back { color: var(--text); text-decoration: none; width: 38px; height: 38px; border-radius: var(--r-control); background: var(--raised); display: flex; align-items: center; justify-content: center; }
+    .pet-banner .back:hover { background: var(--line); }
+    .banner-avatar {
+      width: 54px; height: 54px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+      border: 3px solid var(--line-strong); background: var(--sunken); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+    }
+    .pet-banner h4 { margin: 0; font-weight: 800; font-size: 1.5rem; }
+    .pet-banner .meta { font-size: .92rem; color: var(--muted); }
+    .pet-banner .meta code { color: inherit; font: inherit; }
+    .pet-banner .btn-banner { background: var(--raised); color: var(--text); font-size: .92rem; padding: 7px 12px; }
+    .pet-banner .btn-banner:hover { background: var(--line); color: var(--text); }
+    .pet-banner .btn-banner.on { background: var(--action); color: #fff; }
+
+    /* Map */
+    .map-toolbar { background: var(--surface); }
+    .live-pill { font-size: .92rem; font-weight: 600; color: var(--muted); }
+    .live-pill.ok  { color: var(--ok); }
+    .live-pill.bad { color: var(--bad); }
+    .btn-draw { border: none; background: var(--action); color: #fff; font-weight: 600; font-size: .92rem; border-radius: var(--r-control); padding: 7px 12px; }
+    .btn-draw:hover { background: var(--action-hover); }
+    #map { height: calc(100vh - 270px); min-height: 420px; }
+
+    /* Status card */
+    .status-card { padding: 18px; display: flex; gap: 14px; align-items: center; }
+    .status-icon { font-size: 1.9rem; line-height: 1; flex-shrink: 0; color: var(--muted); }
+    .status-card.inside  .status-icon { color: var(--ok); }
+    .status-card.outside .status-icon { color: var(--bad); }
+    .status-title { font-weight: 700; font-size: 1.05rem; }
+    .status-card.inside  .status-title { color: var(--ok); }
+    .status-card.outside .status-title { color: var(--bad); }
+    .status-sub { font-size: .82rem; color: var(--muted); }
+
+    /* Mini stats */
+    .mini-stats { display: grid; grid-template-columns: repeat(3,1fr); background: var(--surface); border-radius: var(--r-panel); }
+    .mini-stat { padding: 12px 8px; text-align: center; }
+    .mini-stat + .mini-stat { border-left: 1px solid var(--line); }
+    .mini-stat .num { font-size: 1.4rem; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .mini-stat .lbl { font-size: .84rem; color: var(--muted); }
+
+    /* Zone list */
+    .zone-item {
+      display: flex; gap: 12px; align-items: center; padding: 12px 18px;
+      border-bottom: 1px solid var(--line); cursor: pointer; transition: background .2s;
+    }
+    .zone-item:last-child { border-bottom: none; }
+    .zone-item:hover  { background: var(--raised); }
+    .zone-item.active { background: var(--tint); }
+    .zone-icon { font-size: 1.2rem; color: var(--muted); flex-shrink: 0; }
+    .zone-name { font-weight: 600; font-size: .95rem; }
+    .zone-meta { font-size: .86rem; color: var(--muted); }
+    .chip { display: inline-block; font-size: .8rem; font-weight: 600; border-radius: var(--r-chip); padding: 1px 8px; margin-right: 4px; }
+    .chip-exit  { background: var(--bad-tint); color: var(--bad); }
+    .chip-entry { background: var(--ok-tint); color: var(--ok); }
+    .chip-here  { background: var(--action); color: #fff; }
+    .btn-zone-del {
+      border: none; background: none; color: var(--muted); width: 36px; height: 36px;
+      border-radius: var(--r-control); flex-shrink: 0;
+    }
+    .btn-zone-del:hover { background: var(--bad-tint); color: var(--bad); }
+    .empty-state { text-align: center; padding: 26px 18px; color: var(--muted); font-size: .88rem; }
+    .empty-state .big { font-size: 2rem; margin-bottom: 6px; }
+
+    /* Alerts list */
+    .alert-row { display: flex; gap: 10px; padding: 10px 18px; border-bottom: 1px solid var(--line); font-size: .85rem; }
+    .alert-row:last-child { border-bottom: none; }
+    .alert-row .when { font-size: .82rem; color: var(--muted); }
+
+    .alert-icon { font-size: 1.1rem; }
+    .alert-icon.exit { color: var(--bad); }
+    .alert-icon.entry { color: var(--ok); }
+
+    /* How-to */
+    .howto { list-style: none; padding: 14px 18px; margin: 0; }
+    .howto li { display: flex; gap: 10px; align-items: flex-start; font-size: .85rem; color: var(--text); margin-bottom: 10px; }
+    .howto li:last-child { margin-bottom: 0; }
+    .howto .step {
+      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; font-size: .72rem; font-weight: 700;
+      background: var(--raised);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    @media (max-width: 991px) {
+      #map { height: 50vh; min-height: 300px; }
+    }
+    @media (max-width: 575px) {
+      
+      .pet-banner .actions { width: 100%; display: flex; gap: 6px; }
+      .pet-banner .actions .btn { flex: 1; }
+      #map { height: 45vh; }
+    }
+
+    /* Phones and tablets (not landscape phones, too short for this): banner and map stay put and only
+       the side column below them scrolls, between the top bar and the bottom tab bar. */
+    @media (max-width: 991px) and (min-height: 600px) {
+      body:has(.page-content) { height: 100vh; height: 100dvh; min-height: 0; padding-bottom: 0; overflow: hidden; }
+      .page-content { height: 100%; min-height: 0; padding: 64px 0 62px; display: flex; flex-direction: column; }
+      .page-content > .container-fluid { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 10px; padding-bottom: 0 !important; }
+      .pet-banner { flex: none; margin-bottom: 8px; padding: 0; gap: 8px; }
+      .pet-banner .actions { width: 100%; display: flex; gap: 6px; }
+      .pet-banner .actions .btn { flex: 1 1 auto; padding: 4px 6px; font-size: .78rem; white-space: nowrap; }
+      .banner-avatar { width: 40px; height: 40px; font-size: 1.2rem; }
+      .pet-banner h4 { font-size: 1.05rem !important; }
+      .pet-banner .meta { display: none; }
+      .map-toolbar { padding: 6px 10px; }
+      .page-content .row { flex: 1; min-height: 0; flex-direction: column; flex-wrap: nowrap; --bs-gutter-y: .5rem; }
+      .page-content .row > .col-lg-8 { flex: none; }
+      .page-content .row > .col-lg-4 { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }
+      .page-content .row > .col-lg-4 > * { flex-shrink: 0; }
+      /* 497px = bars, banner, toolbar and a usable panel: on short phones the map gives way first */
+      #map { height: 36vh; height: min(36dvh, calc(100dvh - 497px)); min-height: 180px; }
+    }
+
+    /* PC: the page fits the window and doesn't scroll. The map fills the left side and Recent Alerts
+       takes what is left on the right, scrolling inside its own card. */
+    @media (min-width: 992px) and (min-height: 560px) {
+      body:has(.page-content) { height: 100vh; min-height: 0; overflow: hidden; }
+      .page-content { height: 100vh; min-height: 0; display: flex; flex-direction: column; }
+      .page-content > .container-fluid { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 14px !important; }
+      .pet-banner { flex: none; margin-bottom: 12px; padding: 0; }
+      .page-content .row { flex: 1; min-height: 0; flex-wrap: nowrap; }
+      .page-content .row > .col-lg-8 { min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+      .page-content .row > .col-lg-8 > .gf-card:first-child { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+      #map { flex: 1; height: auto; min-height: 0; }
+      /* overflow-y: only a safety net so nothing is cut off (zone form open, or a very long zone list) */
+      .page-content .row > .col-lg-4 { min-height: 0; overflow-y: auto; gap: 12px !important; }
+      .page-content .row > .col-lg-4 > * { flex-shrink: 0; }
+      #alerts-card { flex: 1 1 0; min-height: 110px; display: flex; flex-direction: column; }
+      #pet-alerts { flex: 1; min-height: 0; overflow-y: auto; }
+      .howto-row { display: flex; gap: 18px; padding: 10px 16px; }
+      .howto-row li { flex: 1; margin-bottom: 0; }
+    }
+    /* Laptop screens: tighter cards, so Recent Alerts keeps a usable height */
+    @media (min-width: 992px) and (max-height: 800px) {
+      .status-card { padding: 10px 14px; }
+      .status-icon { font-size: 1.6rem; }
+      .mini-stat { padding: 7px 6px; }
+      .mini-stat .num { font-size: 1.15rem; }
+      .gf-card-header { padding: 9px 16px; }
+      .zone-item { padding: 8px 16px; }
+    }
+    /* Small laptops: the three counts repeat the Safe Zones list, so they make way for Recent Alerts */
+    @media (min-width: 992px) and (max-height: 700px) {
+      .mini-stats { display: none; }
+    }

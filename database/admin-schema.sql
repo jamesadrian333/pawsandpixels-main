@@ -1,0 +1,11 @@
+-- ============================================
+-- Admin accounts
+-- ============================================
+-- The tables (admins, admin_sessions, admin_login_attempts, admin_activity) are created
+-- automatically by api/admin-helper.php. There is no default admin password.
+--
+-- Add an admin, or set a new password for one, from the project folder:
+--   php scripts/add-admin.php
+--
+-- Remove an admin (this also ends their login):
+--   DELETE FROM admins WHERE email = 'name@example.com';

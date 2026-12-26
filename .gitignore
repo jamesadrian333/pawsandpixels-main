@@ -1,0 +1,21 @@
+# Secrets: real settings live only on each PC/server (copy .env.example to .env and fill it in)
+.env
+
+# Recreated by "npm install"
+node_modules/
+
+# Logs (server_debug.log has pet GPS positions)
+*.log
+
+# Database dumps (user emails, password hashes). The schema*.sql setup files are kept.
+database/tractive_db*.sql
+
+# Users' uploaded pet photos (api/upload-pet-image.php creates the folder)
+uploads/pets/
+
+# Editor and Claude Code local settings
+.vscode/
+.claude/settings.local.json
+
+# Empty junk folders with a broken character in their names (Windows tar can't read them)
+C*xampphtdocs*

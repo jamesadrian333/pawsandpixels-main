@@ -1,0 +1,7 @@
+    body { min-height: 100vh; margin: 0; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .error-container { max-width: 420px; }
+    .error-container p { color: var(--muted); }
+    .error-code { font-size: 6rem; font-weight: 800; line-height: 1; letter-spacing: -.03em; margin-bottom: 12px; color: var(--accent); }
+    .error-message { font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; }
+    .btn-home { background: var(--action); color: #fff; padding: 12px 20px; border-radius: var(--r-control); text-decoration: none; font-weight: 600; display: inline-block; }
+    .btn-home:hover { background: var(--action-hover); color: #fff; }

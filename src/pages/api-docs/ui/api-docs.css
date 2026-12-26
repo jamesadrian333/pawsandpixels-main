@@ -1,0 +1,6 @@
+    body { margin: 0; padding: 0; background: #fff; color: #1a1d21; color-scheme: light; }   /* Swagger's own colors need a light page */
+    .docs-header { background: var(--brand-2); color: #fff; padding: calc(64px + 1.5rem) 2rem 1.5rem; }
+    .docs-header h1 { margin: 0; font-size: 2rem; font-weight: 800; }
+    .docs-header p { margin: .25rem 0 0; }
+    #swagger-ui { max-width: 1200px; margin: 0 auto; }
+    .swagger-ui .topbar { display: none; }

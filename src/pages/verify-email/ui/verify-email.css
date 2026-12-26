@@ -1,0 +1,15 @@
+    body { min-height: 100vh; margin: 0; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .card-box { background: var(--surface); border-radius: var(--r-panel); width: 100%; max-width: 420px; padding: 32px 28px; }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+    .brand-badge { font-size: 1.5rem; line-height: 1; color: var(--accent); }
+    .brand span { font-weight: 800; font-size: 1.15rem; }
+    h1 { font-size: 1.5rem; font-weight: 800; }
+    .hint { color: var(--muted); font-size: .95rem; }
+    .form-control.tall { height: 50px; font-size: 1rem; }   /* 16px: stops iPhone zoom-on-tap */
+    .btn-pill { width: 100%; height: 48px; display: flex; align-items: center; justify-content: center; }
+    .btn-pill.d-none { display: none; }
+    .btn-main, .btn-main:disabled { background: var(--action); border: none; color: #fff; }
+    .btn-main:hover:not(:disabled) { background: var(--action-hover); color: #fff; }
+    .alert { overflow-wrap: anywhere; }
+    .back { display: block; text-align: center; margin-top: 20px; color: var(--accent); font-weight: 600; text-decoration: none; }
+    .back:hover { text-decoration: underline; }

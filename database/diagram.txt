@@ -1,0 +1,86 @@
+====================================
+DATABASE SCHEMA DIAGRAM
+====================================
+
+┌─────────────────────────────────────┐
+│            USERS                    │
+├─────────────────────────────────────┤
+│ PK │ id              INT            │
+│    │ email           VARCHAR(255)   │ UNIQUE
+│    │ password        VARCHAR(255)   │
+│    │ firstName       VARCHAR(100)   │
+│    │ lastName        VARCHAR(100)   │
+│    │ phone           VARCHAR(20)    │
+│    │ isActive        TINYINT(1)     │ DEFAULT 1
+│    │ createdAt       TIMESTAMP      │
+│    │ updatedAt       TIMESTAMP      │
+└─────────────────────────────────────┘
+               │
+               │ 1
+               │
+               │ has many
+               │
+               │ many
+               ▼
+┌─────────────────────────────────────┐
+│            PETS                     │
+├─────────────────────────────────────┤
+│ PK │ id              INT            │
+│    │ name            VARCHAR(100)   │
+│    │ type            VARCHAR(50)    │ (dog, cat, etc.)
+│    │ breed           VARCHAR(100)   │
+│    │ age             INT            │
+│    │ trackerId       VARCHAR(50)    │ UNIQUE
+│    │ photo           VARCHAR(255)   │
+│    │ gender          VARCHAR(20)    │
+│    │ dateOfBirth     DATE           │
+│    │ color           VARCHAR(100)   │
+│    │ weight          DECIMAL(5,2)   │
+│    │ medicalNotes    TEXT           │
+│    │ isMicrochipped  TINYINT(1)     │ DEFAULT 0
+│    │ microchipNumber VARCHAR(50)    │
+│    │ imageUrl        VARCHAR(255)   │
+│    │ isActive        TINYINT(1)     │ DEFAULT 1
+│ FK │ ownerId         INT            │ → users.id (CASCADE)
+│    │ createdAt       TIMESTAMP      │
+│    │ updatedAt       TIMESTAMP      │
+└─────────────────────────────────────┘
+
+
+RELATIONSHIP:
+=============
+One-to-Many (1:N)
+- One USER can have MANY PETS
+- Each PET belongs to ONE USER
+
+CASCADING:
+==========
+When a user is deleted:
+  → All their pets are automatically deleted (ON DELETE CASCADE)
+
+When a user's ID is updated:
+  → All related pet records are updated (ON UPDATE CASCADE)
+
+
+EXAMPLE DATA STRUCTURE:
+=======================
+
+User: John Doe (ID: 1)
+  ├── Pet: Max (Golden Retriever, Tracker: OIISRLCX)
+  ├── Pet: Bella (Persian Cat, Tracker: TRACK001)
+  └── Pet: Charlie (Labrador, Tracker: TRACK002)
+
+User: Jane Smith (ID: 2)
+  └── Pet: Luna (Beagle, Tracker: TRACK003)
+
+
+INDEXES FOR PERFORMANCE:
+========================
+users table:
+  - idx_email (for fast login queries)
+  - idx_isActive (for filtering active users)
+
+pets table:
+  - idx_trackerId (for fast tracker lookups)
+  - idx_ownerId (for fast "get all pets by owner" queries)
+  - idx_isActive (for filtering active pets)

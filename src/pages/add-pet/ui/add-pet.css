@@ -1,0 +1,24 @@
+    .form-container { max-width: 600px; margin: 0 auto; padding: 1.25rem 1rem 2rem; }
+
+    .form-section { background: var(--surface); border-radius: var(--r-panel); padding: clamp(1rem, 4vw, 1.75rem); }
+    .form-section h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem; }
+    .form-section h3 + .mb-3, .form-section h3 { scroll-margin-top: 80px; }
+    .form-section form > h3.mt-4 { border-top: 1px solid var(--line); padding-top: 1.5rem; }
+    @media (max-width: 767px) { .form-section .row > .col-md-6 + .col-md-6 { margin-top: 1rem; } }   /* stacked fields keep a gap */
+
+    /* Photo: the pet's collar tag */
+    .pet-image-preview, .pet-image-placeholder { width: 132px; height: 132px; border-radius: 50%; margin: .75rem auto; }
+    .pet-image-preview { object-fit: cover; border: 4px solid var(--line-strong); display: block; }
+    .pet-image-placeholder {
+      background: var(--sunken); border: 2px dashed var(--line-strong); color: var(--muted);
+      display: flex; align-items: center; justify-content: center; font-size: 2.2rem;
+    }
+
+    .btn-submit { background: var(--action); border: none; color: #fff; padding: .75rem 2rem; }
+    .btn-submit:hover, .btn-submit:disabled { background: var(--action-hover); color: #fff; }
+
+    /* ── Page header (matches My Pets) ── */
+    .form-page-header { margin-top: 64px; padding: 1.25rem 0 0; }   /* margin: room for the fixed navbar */
+    .form-page-header h1 { font-size: clamp(1.6rem, 4vw, 2.1rem); margin: 0; }
+    .btn-back-pets { border: 1px solid var(--line); color: var(--text); white-space: nowrap; }
+    .btn-back-pets:hover { background: var(--raised); color: var(--text); border-color: var(--line-strong); }

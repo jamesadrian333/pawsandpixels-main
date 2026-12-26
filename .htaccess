@@ -1,0 +1,163 @@
+# Enable Rewrite Engine
+RewriteEngine On
+
+# Set the base directory
+RewriteBase /pawsandpixels/
+
+# Prevent access to sensitive files
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block access to .env files
+<Files ".env">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Block access to composer files, logs (server_debug.log has pet positions), SQL dumps,
+# project notes and server code
+<FilesMatch "(composer\.json|composer\.lock|package\.json|package-lock\.json|\.log|\.sql|\.md|\.disabled|server\.js|test-tractive\.js)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Security Headers
+<IfModule mod_headers.c>
+    # Prevent clickjacking
+    Header set X-Frame-Options "SAMEORIGIN"
+
+    # XSS Protection
+    Header set X-XSS-Protection "1; mode=block"
+
+    # Prevent MIME sniffing
+    Header set X-Content-Type-Options "nosniff"
+
+    # Referrer Policy
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Enable Compression
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json
+</IfModule>
+
+# Cache Control for Static Assets
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpg "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType application/pdf "access plus 1 month"
+    ExpiresByType text/x-javascript "access plus 1 month"
+</IfModule>
+
+# Disable Directory Browsing
+Options -Indexes
+
+# Default Charset
+AddDefaultCharset UTF-8
+
+# Custom Error Pages (Optional)
+# ErrorDocument 404 /pawsandpixels/404.php
+# ErrorDocument 500 /pawsandpixels/500.php
+
+# ======================================
+# Clean URL Routing
+# ======================================
+
+# src/ (FSD layers): browsers may load its CSS and JS, but its PHP files only run through the root pages
+RewriteRule ^src/(.*\.php.*|.*/)?$ - [F,L,NC]
+
+# manifest.json is made by manifest.php, so the app name follows Admin Panel → Settings
+RewriteRule ^manifest\.json$ manifest.php [L]
+
+# If the request is for an existing file or directory, serve it directly
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Route /register or /signup to register.php
+RewriteRule ^(register|signup)/?$ register.php [L,QSA]
+
+# Route /dashboard to index.php (live tracking)
+RewriteRule ^dashboard/?$ index.php [L,QSA]
+
+# Route /home to home.php
+RewriteRule ^home/?$ home.php [L,QSA]
+
+# Route /pets to pets.php
+RewriteRule ^pets/?$ pets.php [L,QSA]
+
+# Route /add-pet to add-pet.php
+RewriteRule ^add-pet/?$ add-pet.php [L,QSA]
+
+# Route /geofence or /geofences to geofence.php
+RewriteRule ^geofences?/?$ geofence.php [L,QSA]
+
+# Route /api-docs to api-docs.php
+RewriteRule ^api-docs/?$ api-docs.php [L,QSA]
+
+# Route / (root) to home.php (landing page)
+RewriteRule ^$ home.php [L,QSA]
+
+# Route /pet/{id} to pet-info.php?id={id}
+RewriteRule ^pet/([0-9]+)/?$ pet-info.php?id=$1 [L,QSA]
+
+# Route /edit-pet/{id} to edit-pet.php?id={id}
+RewriteRule ^edit-pet/([0-9]+)/?$ edit-pet.php?id=$1 [L,QSA]
+
+# Route /api/pets/{id} to api/pets.php/{id}
+RewriteRule ^api/pets/([0-9]+)/?$ api/pets.php/$1 [L,QSA]
+
+# Route /api/geofence/{id} to api/geofence.php?id={id}
+RewriteRule ^api/geofence/([0-9]+)/?$ api/geofence.php?id=$1 [L,QSA]
+# Route /api/geofence/alerts to api/geofence.php?alerts=1
+RewriteRule ^api/geofence/alerts/?$ api/geofence.php?alerts=1 [L,QSA]
+
+# ======================================
+# API Proxy Rules (Optional)
+# ======================================
+
+# Proxy API requests to Node.js backend
+# Uncomment if you want to proxy /api/* to localhost:3002
+# RewriteCond %{REQUEST_FILENAME} !-f
+# RewriteCond %{REQUEST_FILENAME} !-d
+# RewriteRule ^api/(.*)$ http://localhost:3002/$1 [P,L]
+
+# ======================================
+# Remove .php extension from URLs
+# ======================================
+
+# Redirect /page.php to /page  (skip api/ paths — POST would become GET on redirect)
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s([^.]+)\.php [NC]
+RewriteCond %{THE_REQUEST} !\s/pawsandpixels/api/ [NC]
+RewriteRule ^ %1 [R=301,L]
+
+# Handle requests without .php extension
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^(.+)$ $1.php [L,QSA]
+
+# ======================================
+# Force HTTPS (Optional - uncomment to enable)
+# ======================================
+# RewriteCond %{HTTPS} off
+# RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# ======================================
+# Prevent Direct Access to Protected Directories
+# ======================================
+<IfModule mod_rewrite.c>
+    # Allow API directory access (PHP endpoints)
+    # RewriteRule ^api/ - [F,L]  # Disabled to allow PHP API endpoints
+    RewriteRule ^database/ - [F,L]
+    RewriteRule ^node_modules/ - [F,L]
+    RewriteRule ^config/ - [F,L]
+    RewriteRule ^scripts/ - [F,L]
+</IfModule>

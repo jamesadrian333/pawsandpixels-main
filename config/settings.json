@@ -1,0 +1,83 @@
+{
+  "groups": [
+    { "id": "branding", "label": "Branding", "settings": [
+      {"key":"siteName","label":"Site name","type":"text","default":"PAWS and Pixels","max":60,"help":"Shown on pages, in emails and alerts.","public":true},
+      {"key":"shortName","label":"Short name","type":"text","default":"PAWS & Pixels","max":30,"help":"Navigation bar and the phone Home Screen icon.","public":true},
+      {"key":"tagline","label":"Tagline","type":"text","default":"Real-time Pet Safety","max":80,"help":"Bottom of the QR page."},
+      {"key":"colorPrimary","label":"Main color","type":"color","default":"#667eea","public":true,"help":"Links, highlights and the selected item."},
+      {"key":"colorSecondary","label":"Second color","type":"color","default":"#764ba2","help":"Buttons and the pet marker on the map. Pick a color dark enough for white text.","public":true}
+    ] },
+    { "id": "accounts", "label": "Accounts and login", "settings": [
+      {"key":"userPasswordMin","label":"Shortest user password","type":"int","default":6,"min":6,"max":64,"unit":"characters","public":true},
+      {"key":"adminPasswordMin","label":"Shortest admin password","type":"int","default":8,"min":8,"max":64,"unit":"characters","public":true,"help":"Also used when an admin resets a user's password."},
+      {"key":"sessionDaysRemember","label":"Stay logged in: \"Remember me\" ticked","type":"int","default":30,"min":1,"max":365,"unit":"days"},
+      {"key":"sessionDaysShort","label":"Stay logged in: not ticked","type":"int","default":1,"min":1,"max":30,"unit":"days"},
+      {"key":"loginTriesPerEmail","label":"Wrong passwords allowed per email","type":"int","default":5,"min":3,"max":50,"unit":"tries"},
+      {"key":"loginTriesPerIp","label":"Wrong passwords allowed per internet connection","type":"int","default":30,"min":5,"max":1000,"unit":"tries","help":"Keep this higher: a school or office can share one connection."},
+      {"key":"loginLockMinutes","label":"Wrong passwords are counted for","type":"int","default":15,"min":1,"max":1440,"unit":"minutes","help":"After too many wrong tries, users and admins wait this long."},
+      {"key":"adminLoginTries","label":"Wrong admin passwords allowed","type":"int","default":5,"min":3,"max":20,"unit":"tries"},
+      {"key":"adminSessionHours","label":"Admin stays logged in","type":"int","default":8,"min":1,"max":72,"unit":"hours"},
+      {"key":"verifyLinkHours","label":"Email verification link works for","type":"int","default":24,"min":1,"max":168,"unit":"hours"},
+      {"key":"resetLinkMinutes","label":"Password reset link works for","type":"int","default":30,"min":5,"max":1440,"unit":"minutes"},
+      {"key":"resendWaitSeconds","label":"Wait before resending a verification email","type":"int","default":60,"min":30,"max":3600,"unit":"seconds","public":true}
+    ] },
+    { "id": "pets", "label": "Pets and vaccinations", "settings": [
+      {"key":"petTypes","label":"Pet types","type":"petTypes","default":[{"name":"Dog","icon":"🐶"},{"name":"Cat","icon":"🐱"}],"public":true,"help":"One per line: name, comma, icon. A type that a pet still uses can't be removed."},
+      {"key":"petGenders","label":"Genders","type":"list","default":["Male","Female"],"public":true,"max":20,"help":"One per line."},
+      {"key":"photoMaxMb","label":"Largest pet photo","type":"int","default":5,"min":1,"max":20,"unit":"MB","help":"The server's own PHP upload limit also applies."},
+      {"key":"photoMaxSide","label":"Shrink photos to","type":"int","default":800,"min":200,"max":3000,"unit":"pixels","public":true},
+      {"key":"vaccineSuggestions","label":"Vaccine suggestions","type":"list","default":["Anti-Rabies","DHPP Booster","5-in-1 (DHPPiL)","Bordetella (Kennel Cough)","Leptospirosis","Deworming"],"max":120,"help":"One per line."},
+      {"key":"vaccineDueSoonDays","label":"Show \"Due Soon\" when due within","type":"int","default":30,"min":1,"max":180,"unit":"days","public":true},
+      {"key":"vaccineReminderDays","label":"Send vaccine reminders","type":"int","default":3,"min":1,"max":30,"unit":"days before","public":true,"help":"Pet owners can choose their own number on the Account page."}
+    ] },
+    { "id": "zones", "label": "Safe zones", "settings": [
+      {"key":"maxZonesPerUser","label":"Safe zones per user","type":"int","default":5,"min":1,"max":100,"unit":"zones"},
+      {"key":"zoneAlertWaitMinutes","label":"Wait before repeating the same zone alert","type":"int","default":5,"min":0,"max":1440,"unit":"minutes"}
+    ] },
+    { "id": "signal", "label": "GPS signal", "settings": [
+      {"key":"weakSignalMeters","label":"Signal is weak when worse than","type":"int","default":40,"min":10,"max":150,"unit":"meters","public":true,"help":"This tracker is normally accurate to 4–22 m."},
+      {"key":"weakSignalWaitMinutes","label":"Wait before another weak-signal alert","type":"int","default":10,"min":1,"max":1440,"unit":"minutes"},
+      {"key":"jumpMeters","label":"Bad-reading filter: check jumps longer than","type":"int","default":150,"min":20,"max":5000,"unit":"meters","advanced":true},
+      {"key":"jumpConfirmMeters","label":"Bad-reading filter: second reading must be within","type":"int","default":75,"min":10,"max":2000,"unit":"meters","advanced":true},
+      {"key":"maxUncertaintyMeters","label":"Bad-reading filter: ignore readings worse than","type":"int","default":150,"min":30,"max":5000,"unit":"meters","advanced":true},
+      {"key":"trustedAccuracyMeters","label":"Bad-reading filter: trust readings better than","type":"int","default":50,"min":5,"max":500,"unit":"meters","advanced":true},
+      {"key":"maxSpeedMps","label":"Bad-reading filter: fastest believable speed","type":"int","default":15,"min":1,"max":100,"unit":"m/s","advanced":true,"help":"15 m/s is 54 km/h."},
+      {"key":"maxHoldMinutes","label":"Bad-reading filter: stop rejecting after","type":"int","default":10,"min":1,"max":120,"unit":"minutes","advanced":true}
+    ] },
+    { "id": "tracking", "label": "Tracking", "settings": [
+      {"key":"pollSeconds","label":"Read the position every","type":"int","default":15,"min":15,"max":600,"unit":"seconds","help":"Tractive blocks requests faster than 15 seconds."},
+      {"key":"livePollSeconds","label":"Read the position in LIVE mode every","type":"int","default":5,"min":3,"max":60,"unit":"seconds"},
+      {"key":"batteryMinutes","label":"Read the battery every","type":"int","default":2,"min":1,"max":60,"unit":"minutes"},
+      {"key":"liveIdleMinutes","label":"Turn LIVE off when no page is open for","type":"int","default":10,"min":1,"max":120,"unit":"minutes","help":"Saves the tracker's battery."},
+      {"key":"liveTrailPoints","label":"LIVE trail length","type":"int","default":500,"min":10,"max":5000,"unit":"points","public":true},
+      {"key":"routeGapSeconds","label":"Check the recorded route when readings are further apart than","type":"int","default":90,"min":30,"max":3600,"unit":"seconds","advanced":true}
+    ] },
+    { "id": "qr", "label": "QR page", "settings": [
+      {"key":"qrPerFinderHour","label":"Messages per finder","type":"int","default":5,"min":1,"max":100,"unit":"per hour"},
+      {"key":"qrPerPetHour","label":"Messages per pet, all finders","type":"int","default":10,"min":1,"max":500,"unit":"per hour"},
+      {"key":"qrMessageMax","label":"Longest message","type":"int","default":500,"min":50,"max":500,"unit":"characters"},
+      {"key":"qrBellDays","label":"Show scans in the bell for","type":"int","default":30,"min":1,"max":365,"unit":"days"},
+      {"key":"qrBellMax","label":"Scans listed in the bell","type":"int","default":20,"min":5,"max":100,"unit":"scans"}
+    ] },
+    { "id": "map", "label": "Maps", "settings": [
+      {"key":"mapLat","label":"Start position: latitude","type":"number","default":14.5995,"public":true,"min":-85,"max":85,"help":"Shown before a pet has a position. Default: Manila."},
+      {"key":"mapLng","label":"Start position: longitude","type":"number","default":120.9842,"public":true,"min":-180,"max":180},
+      {"key":"mapZoom","label":"Start zoom","type":"int","default":13,"min":3,"max":18,"unit":"(3 far, 18 close)","public":true},
+      {"key":"mapCloseZoom","label":"Zoom when centering on a pet","type":"int","default":18,"min":10,"max":19,"unit":"(10 far, 19 close)","public":true},
+      {"key":"mapTiles","label":"Map tiles address","type":"url","default":"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png","public":true,"advanced":true,"max":300,"must":["{z}","{x}","{y}"]},
+      {"key":"mapCredit","label":"Map credit","type":"text","default":"© OpenStreetMap contributors","public":true,"advanced":true,"max":120,"help":"Most map providers require this."},
+      {"key":"directionsUrl","label":"Walking directions address","type":"url","default":"https://router.project-osrm.org/route/v1/foot","public":true,"advanced":true,"max":300,"help":"An OSRM route service."}
+    ] },
+    { "id": "display", "label": "Display", "settings": [
+      {"key":"popupSeconds","label":"Alert pop-up stays for","type":"int","default":12,"min":3,"max":120,"unit":"seconds","public":true,"help":"Exit, weak-signal and QR alerts stay until dismissed."},
+      {"key":"popupMax","label":"Alert pop-ups shown at once","type":"int","default":3,"min":1,"max":10,"unit":"pop-ups","public":true},
+      {"key":"toastSeconds","label":"Short messages stay for","type":"number","default":3.5,"public":true,"min":1,"max":30,"unit":"seconds"},
+      {"key":"bellRefreshSeconds","label":"Refresh the alert bell every","type":"int","default":60,"min":15,"max":3600,"unit":"seconds","public":true},
+      {"key":"bellMax","label":"Zone alerts listed in the bell","type":"int","default":20,"min":5,"max":100,"unit":"alerts","public":true},
+      {"key":"homeAlertCount","label":"Alerts listed on Home","type":"int","default":8,"min":1,"max":50,"unit":"alerts","public":true},
+      {"key":"geofenceAlertCount","label":"Alerts listed on Geofences","type":"int","default":5,"min":1,"max":50,"unit":"alerts","public":true},
+      {"key":"adminActivityMax","label":"Admin Activity: newest rows shown","type":"int","default":500,"min":50,"max":5000,"unit":"rows"},
+      {"key":"adminAlertLogMax","label":"Alert Logs: newest rows shown","type":"int","default":1000,"min":50,"max":10000,"unit":"rows"}
+    ] }
+  ]
+}

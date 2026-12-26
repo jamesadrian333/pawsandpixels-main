@@ -1,0 +1,85 @@
+        /* Public page a finder opens from the collar tag's QR code: no Bootstrap here, so the basics are set below */
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; padding: 20px 16px 32px; }
+        .profile { width: 100%; max-width: 480px; margin: 0 auto; }
+
+        .brand { text-align: center; font-weight: 700; font-size: .95rem; color: var(--muted); margin-bottom: 26px; }
+        .brand .paw { color: var(--accent); }
+
+        /* Who */
+        .hero { text-align: center; margin-bottom: 20px; }
+        .pet-avatar {
+            width: 144px; height: 144px; border-radius: 50%; object-fit: cover;
+            border: 5px solid var(--line-strong);
+            margin: 0 auto 14px; display: flex; align-items: center; justify-content: center;
+            background: var(--sunken); font-size: 3.6rem;
+        }
+        .pet-name { font-size: 2.3rem; font-weight: 800; line-height: 1.15; color: var(--text); margin: 0 0 4px; overflow-wrap: anywhere; }
+        .pet-sub { color: var(--text); margin: 0; }
+
+        /* Cards */
+        .section {
+            background: var(--surface); border-radius: var(--r-panel);
+            padding: 16px; margin-bottom: 14px;
+        }
+        .section-title {
+            display: flex; align-items: center; gap: 8px; margin: 0 0 12px;
+            font-size: 1.15rem; font-weight: 700;
+        }
+        .count { margin-left: auto; background: var(--line); color: var(--text); border-radius: var(--r-chip); padding: 1px 10px; font-size: .78rem; font-weight: 600; }
+
+        /* Details */
+        .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; margin: 0; }
+        .facts div { min-width: 0; }
+        .facts dt { font-size: .84rem; color: var(--muted); margin-bottom: 2px; }
+        .facts dd { margin: 0; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+
+        /* Vaccinations */
+        .vaccine { padding: 12px 0; border-top: 1px solid var(--line); }
+        .vaccine:first-of-type { border-top: none; padding-top: 0; }
+        .vaccine:last-child { padding-bottom: 0; }
+        .vaccine-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .vaccine-name { font-weight: 700; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
+        .vaccine-dates { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 5px; font-size: .84rem; color: var(--text); }
+        .vaccine-dates i { color: var(--muted); margin-right: 3px; }
+        .chip { flex-shrink: 0; font-size: .84rem; font-weight: 600; border: 1px solid; border-radius: var(--r-control); padding: 2px 8px; white-space: nowrap; }
+        .chip.ok   { color: var(--ok); background: var(--ok-tint);  border-color: var(--ok-solid); }
+        .chip.soon { color: var(--warn); background: var(--warn-tint); border-color: var(--warn-solid); }
+        .chip.over { color: var(--bad); background: var(--bad-tint);  border-color: var(--bad-solid); }
+        .empty { margin: 0; color: var(--muted); font-size: .9rem; }
+
+        .notes { margin: 0; color: var(--text); font-size: .95rem; line-height: 1.5; overflow-wrap: anywhere; }
+
+        /* Bottom */
+        .found-note { text-align: center; color: var(--text); font-size: .9rem; margin: 18px 0 14px; }
+        .footer { text-align: center; padding-top: 18px; font-size: .8rem; color: var(--muted); }
+
+        /* Found this pet? */
+        .found { border: 2px solid var(--action-hover); }   /* the one thing a finder is here to do */
+        .found-hint { color: var(--text); font-size: .9rem; margin: 0 0 12px; }
+        .btn-loc, .btn-send, .btn-contact {
+            display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+            border: none; border-radius: var(--r-panel); padding: 12px; font-weight: 700; font-size: 1rem; cursor: pointer;
+            text-decoration: none; font-family: inherit;
+        }
+        .btn-loc  { background: var(--raised); color: var(--text); border: 1px solid var(--line-strong); }
+        .btn-send { background: var(--action); color: #fff; margin-top: 14px; }
+        .btn-loc:disabled, .btn-send:disabled { opacity: .6; cursor: default; }
+        .link-btn { background: none; border: none; color: var(--accent); font-weight: 600; padding: 8px 0 0; cursor: pointer; font-family: inherit; }
+        .loc-status { font-size: .88rem; margin-top: 8px; color: var(--text); }
+        .loc-status.ok  { color: var(--ok); }
+        .loc-status.err { color: var(--warn); }
+        .finder-map { height: 220px; border-radius: var(--r-panel); margin-top: 10px; z-index: 0; }
+        .field-label { display: block; font-size: .8rem; color: var(--muted); margin: 12px 0 4px; }
+        .field {
+            width: 100%; background: var(--sunken); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--r-control);
+            padding: 10px 12px; font-size: 16px; font-family: inherit;
+        }
+        .field:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+        .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .send-result { margin-top: 12px; font-size: .92rem; }
+        .send-result.ok  { color: var(--ok); }
+        .send-result.err { color: var(--bad); }
+        .contact { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+        .btn-contact { background: var(--raised); color: var(--text); }
+        .d-none { display: none !important; }

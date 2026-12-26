@@ -1,0 +1,18 @@
+    body { min-height: 100vh; margin: 0; display: flex; justify-content: center; align-items: flex-start; padding: 24px 16px; }
+    .register-container { background: var(--surface); border-radius: var(--r-panel); max-width: 480px; width: 100%; margin: auto; padding: 30px 28px; }
+    .register-header { margin-bottom: 22px; }
+    .register-header h2 { margin: 0 0 22px; font-weight: 800; font-size: 1.15rem; }
+    .register-header h2 .paw { color: var(--accent); font-size: 1.4rem; margin-right: 6px; }
+    .register-header p { margin: 0; font-size: 1.5rem; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; }
+    .form-control { font-size: 1rem; }   /* 16px: stops iPhone zoom-on-tap */
+    .btn-register, .btn-register:disabled { background: var(--action); border: none; padding: 12px; color: #fff; width: 100%; }
+    .btn-register:hover:not(:disabled) { background: var(--action-hover); color: #fff; }
+
+    /* Password strength bar */
+    .strength-bar-track { height: 4px; background: var(--raised); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+    .strength-bar-fill { height: 100%; border-radius: 2px; width: 0; transition: width .3s, background-color .3s; }
+    .strength-label { font-size: .82rem; margin-top: 4px; }
+    .email-hint { color: var(--bad); }
+    .email-hint a { color: var(--accent); font-weight: 600; }
+    .have-account { margin-top: 20px; }
+    .have-account small { font-size: .95rem; }

@@ -1,0 +1,141 @@
+    .page-header { padding: 1.25rem 0; }
+    .page-header h1 { font-weight: 800; }
+
+    .pet-card { border: none; border-radius: var(--r-panel); overflow: hidden; cursor: pointer; height: 100%; background: var(--surface); }
+    .pet-card:hover { background: var(--raised); }
+    .pet-image { width: 100%; height: 200px; object-fit: cover; }
+    .pet-placeholder { width: 100%; height: 200px; background: var(--sunken); display: flex; align-items: center; justify-content: center; font-size: 4rem; }
+    /* No photo: the pet's icon as a collar tag */
+    .pet-placeholder { position: relative; }
+    .pet-placeholder::before, .pet-placeholder::after { content: ''; position: absolute; left: 50%; transform: translateX(-50%); border: 4px solid var(--line-strong); border-radius: 50%; box-sizing: border-box; }
+    .pet-placeholder::before { top: 21px; width: 22px; height: 22px; }
+    .pet-placeholder::after  { top: 39px; width: 130px; height: 130px; }
+    .pet-card-body { padding: 1.1rem 1.25rem 1.25rem; }
+    .pet-name { font-size: 1.4rem; font-weight: 700; margin-bottom: .4rem; overflow-wrap: anywhere; }
+
+    .pet-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .pet-badge { padding: .15rem .55rem; border-radius: var(--r-chip); font-size: .9rem; font-weight: 500; background: var(--raised); color: var(--text); }
+    .pet-card:hover .pet-badge { background: var(--line); }
+
+    .tracker-status { display: flex; align-items: center; font-size: .95rem; margin-bottom: .5rem; }
+    .tracker-status small { font-size: inherit; }
+    .tracker-status strong { font-weight: 500; }
+    .tracker-status .status-dot { background: var(--ok); }
+
+    .btn-add-pet { background: var(--action); border: none; color: #fff; padding: .65rem 1.1rem; }
+    .btn-add-pet:hover { background: var(--action-hover); color: #fff; }
+
+    .empty-state { text-align: center; padding: 4rem 2rem; background: var(--surface); border-radius: var(--r-panel); }
+    .empty-state > i { font-size: 2.6rem; color: var(--muted); display: block; margin-bottom: 1rem; }
+
+    .pet-details {
+      font-size: 0.9rem;
+      line-height: 1.8;
+    }
+
+    .pet-details i {
+      width: 20px;
+    }
+
+    #qrcode {
+      padding: 15px;
+      background: #fff;   /* scanners need the white edge */
+      border-radius: var(--r-panel);
+      display: inline-block;
+      margin-top: 15px;
+
+    }
+
+    #qrcode img {
+      margin: 0 auto;
+    }
+
+    .qr-section {
+      text-align: center;
+      padding: 1rem;
+      border-top: 1px solid var(--line);
+      margin-top: 1rem;
+      color: var(--text);
+    }
+
+    /* ── Pet details pop-up (dark, tabs) ── */
+    .pd-modal { background: var(--surface); }
+    .pd-modal .modal-header { border-bottom: 1px solid var(--line); }
+    .pd-modal .modal-title  { font-weight: 800; color: var(--text); }
+    .pd-modal .modal-footer { border-top: 1px solid var(--line); }
+    .pd-hero { text-align: center; padding: 28px 16px 12px; }
+    .pd-avatar-wrap { position: relative; width: 112px; height: 112px; margin: 0 auto 10px; }
+    .pd-avatar {
+      width: 112px; height: 112px; border-radius: 50%; object-fit: cover;
+      border: 4px solid var(--line-strong); background: var(--sunken);
+      display: flex; align-items: center; justify-content: center; font-size: 3rem;
+    }
+    .pd-badge {
+      position: absolute; right: 2px; bottom: 6px; width: 28px; height: 28px; border-radius: 50%;
+      background: var(--ok-solid); color: var(--text); border: 3px solid var(--surface);
+      display: flex; align-items: center; justify-content: center; font-size: .8rem;
+    }
+    .pd-name { font-size: 1.3rem; font-weight: 800; color: var(--text); }
+    .pd-sub  { color: var(--muted); font-size: .85rem; }
+    .pd-tabs { border-bottom: 1px solid var(--line); padding: 0 12px; gap: 4px; }
+    .pd-tabs .nav-link {
+      color: var(--muted); border: none; border-bottom: 2px solid transparent; border-radius: 0;
+      padding: 10px 10px; font-weight: 600; font-size: .9rem; background: none;
+    }
+    .pd-tabs .nav-link.active { color: var(--text); border-bottom-color: var(--accent); }
+    .pd-count { background: var(--raised); color: var(--text); border-radius: var(--r-chip); padding: 1px 8px; font-size: .75rem; margin-left: 4px; }
+    .pd-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 18px; border-bottom: 1px solid var(--line); font-size: .92rem; }
+    .pd-row .k { color: var(--muted); }
+    .pd-row .k i { width: 22px; display: inline-block; }
+    .pd-row .v { color: var(--text); font-weight: 600; text-align: right; }
+    .pd-chip-code { font-variant-numeric: tabular-nums; }
+    .pd-yes { color: var(--ok) !important; }
+    .pd-btn-slate  { background: var(--raised); color: var(--text); border: none; }
+    .pd-btn-slate:hover { background: var(--line); color: var(--text); }
+    .pd-btn-danger { background: transparent; color: var(--bad); border: 1px solid var(--line-strong); }
+    .pd-btn-danger:hover { background: var(--bad-solid); color: var(--text); }
+
+    /* Vaccination Records tab */
+    .vax-wrap { padding: 16px; }
+    .vax-summary {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: var(--ground); border-radius: var(--r-panel); padding: 12px 14px; margin-bottom: 14px;
+    }
+    .vax-chip { display: inline-block; font-size: .78rem; font-weight: 600; border-radius: var(--r-control); padding: 3px 9px; margin-right: 6px; border: 1px solid; }
+    .vax-chip.ok   { color: var(--ok); background: var(--ok-tint);  border-color: var(--ok-solid); }
+    .vax-chip.soon { color: var(--warn); background: var(--warn-tint); border-color: var(--warn-solid); }
+    .vax-chip.over { color: var(--bad); background: var(--bad-tint);  border-color: var(--bad-solid); }
+    .vax-add-btn { background: var(--action); color: #fff; border: none; font-weight: 600; }
+    .vax-add-btn:hover { background: var(--action-hover); color: #fff; }
+    .vax-form { background: var(--ground); border-radius: var(--r-panel); padding: 14px; margin-bottom: 14px; }
+    .vax-label { font-size: .8rem; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .vax-optional { color: var(--muted); font-weight: 400; }
+    .vax-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--ground); border-radius: var(--r-panel); padding: 14px; margin-bottom: 10px;
+    }
+    .vax-name  { font-weight: 700; color: var(--text); margin-right: 6px; }
+    .vax-dates { color: var(--muted); font-size: .8rem; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+    .vax-del { background: none; border: none; color: var(--muted); padding: 6px; border-radius: var(--r-control); }
+    .vax-del:hover { color: var(--bad); background: var(--bad-tint); }
+    .vax-edit-btn { background: none; border: none; color: var(--muted); padding: 6px; border-radius: var(--r-control); }
+    .vax-edit-btn:hover { color: var(--accent); background: var(--tint); }
+    .vax-actions { display: flex; flex-shrink: 0; align-self: flex-start; }
+    .vax-edit-form { margin-top: 10px; }
+    .vax-empty { text-align: center; color: var(--muted); padding: 26px 10px; font-size: .9rem; }
+    .vax-confirm {
+      position: absolute; inset: 0; z-index: 10; padding: 16px; border-radius: inherit;
+      display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.6);
+    }
+    .vax-confirm-box { width: 100%; max-width: 380px; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: var(--r-panel); overflow: hidden; }
+    .vax-confirm-head { font-weight: 700; font-size: 1.1rem; padding: 16px 16px 0; }
+    .vax-confirm-body { padding: 16px; }
+    .vax-confirm-body strong { color: var(--text); }
+    .vax-confirm-note { color: var(--muted); font-size: .9rem; }
+    .vax-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 0 16px 16px; }
