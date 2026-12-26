@@ -541,11 +541,34 @@ const server = http.createServer(async (req, res) => {
         const from = parseInt(url.searchParams.get('from')) || (to - 24 * 3600);
         try {
             const points = await getTrackerHistory(trackerId, from, to);
-            return sendJson(200, { ok: true, trackerId, from, to, points });
+            return sendJson(200, { ok: true, trackerId, from, to, source: 'tractive', points });
         } catch (err) {
             logToFile(`[History] ${trackerId} failed: ${err.message}`);
+            // Tractive can't be read: use our own saved copy if it has this time range
+            const saved = await getSavedHistory(trackerId, from, to).catch(() => []);
+            if (saved.length) return sendJson(200, { ok: true, trackerId, from, to, source: 'database', points: saved });
             return sendJson(err.statusCode || 500, { ok: false, error: err.message });
         }
+    }
+
+    // /tracker/:id/status: GPS connection, newest position and battery. Only what this server already knows, no Tractive request.
+    m = url.pathname.match(/^\/tracker\/([A-Za-z0-9]+)\/status\/?$/);
+    if (m) {
+        const id      = liveKey(m[1]);
+        const payload = [...lastPayload.values()].find(p => liveKey(p.trackerId) === id);
+        const battery = payload?.hardware.battery_level;
+        return sendJson(200, {
+            ok: true,
+            trackerId: id,
+            tractiveConnected: !!authToken,                              // logged in to Tractive
+            trackerFound: trackers.some(t => liveKey(t._id) === id),     // on that Tractive account
+            rateLimited: Date.now() < rateLimitedUntil,                  // paused after a 429
+            lastCheckedAt: lastPollAt ? Math.floor(lastPollAt / 1000) : null,
+            liveState: liveWanted.get(id)?.state || 'off',
+            battery: typeof battery === 'number' ? battery : null,
+            location: payload ? payload.location : null,                 // null until the first position after a restart
+            lastGood: await getLastGood(id)
+        });
     }
 
     res.writeHead(200, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' });
@@ -828,6 +851,69 @@ async function saveLastGood(trackerId, lat, lng, accuracy, time) {
     } catch (err) { logToFile(`[LastGood] save failed: ${err.message}`); }
 }
 
+// ── Location history ──
+// Our own copy of the positions in table location_history, so past routes can still be shown when Tractive
+// can't be reached. Rows older than cfg.locationHistoryDays are deleted (cleanLocationHistory).
+let historyTableReady = false;
+async function ensureHistoryTable(pool) {
+    if (historyTableReady) return;
+    await pool.query(`CREATE TABLE IF NOT EXISTS location_history (
+        id           INT AUTO_INCREMENT PRIMARY KEY,
+        petId        INT NOT NULL,
+        latitude     DECIMAL(10,8) NOT NULL,
+        longitude    DECIMAL(11,8) NOT NULL,
+        altitude     DECIMAL(8,2) NULL,
+        accuracy     DECIMAL(6,2) NULL,
+        batteryLevel INT NULL,
+        timestamp    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_petId (petId),
+        INDEX idx_timestamp (timestamp)
+    )`);
+    historyTableReady = true;
+}
+
+// points: [{ lat, lng, time, altitude?, accuracy?, battery? }], time in unix seconds.
+// Saved for the active pet with this tracker; a time already saved is skipped (e.g. after a restart).
+async function saveLocationHistory(trackerId, points) {
+    try {
+        const pool = await getDB();
+        await ensureHistoryTable(pool);
+        for (const p of points) {
+            await pool.query(
+                `INSERT INTO location_history (petId, latitude, longitude, altitude, accuracy, batteryLevel, timestamp)
+                 SELECT p.id, ?, ?, ?, ?, ?, FROM_UNIXTIME(?) FROM pets p
+                 WHERE UPPER(TRIM(p.trackerId)) = ? AND p.isActive = 1
+                   AND NOT EXISTS (SELECT 1 FROM location_history h WHERE h.petId = p.id AND h.timestamp = FROM_UNIXTIME(?))
+                 LIMIT 1`,
+                [p.lat, p.lng, p.altitude ?? null, p.accuracy ?? null, p.battery ?? null, p.time, liveKey(trackerId), p.time]);
+        }
+    } catch (err) { logToFile(`[History] save failed: ${err.message}`); }   // must not stop tracking or alerts
+}
+
+// Same point format as getTrackerHistory()
+async function getSavedHistory(trackerId, from, to) {
+    const pool = await getDB();
+    await ensureHistoryTable(pool);
+    const [rows] = await pool.query(
+        `SELECT UNIX_TIMESTAMP(h.timestamp) AS time, h.latitude, h.longitude, h.accuracy
+         FROM location_history h JOIN pets p ON p.id = h.petId
+         WHERE UPPER(TRIM(p.trackerId)) = ? AND p.isActive = 1
+           AND h.timestamp BETWEEN FROM_UNIXTIME(?) AND FROM_UNIXTIME(?)
+         ORDER BY h.timestamp`, [liveKey(trackerId), from, to]);
+    return rows.map(r => ({ time: Number(r.time), lat: +r.latitude, lng: +r.longitude, speed: null,
+                            accuracy: r.accuracy === null ? null : +r.accuracy, sensor: null }));
+}
+
+async function cleanLocationHistory() {
+    if (!settingsLoaded) return;   // the admin may keep positions longer than the default
+    try {
+        const pool = await getDB();
+        await ensureHistoryTable(pool);
+        const [r] = await pool.query('DELETE FROM location_history WHERE timestamp < NOW() - INTERVAL ? DAY', [cfg.locationHistoryDays]);
+        if (r.affectedRows) logToFile(`[History] Deleted ${r.affectedRows} position(s) older than ${cfg.locationHistoryDays} days`);
+    } catch (err) { logToFile(`[History] cleanup failed: ${err.message}`); }
+}
+
 // ── Route catch-up for zone alerts ──
 // In normal mode the tracker records a point every ~2-3 min but uploads them in batches (~every
 // 10 min), and Tractive's "current position" only shows the newest one. So when a new fix arrives
@@ -850,6 +936,7 @@ async function catchUpRoute(trackerId, fixTime) {
                       `${new Date(from * 1000).toLocaleTimeString()} to ${new Date(fixTime * 1000).toLocaleTimeString()}`);
         }
         for (const p of usable) await checkGeofences(trackerId, p.lat, p.lng, p.time);
+        await saveLocationHistory(trackerId, usable);
     } catch (err) {
         if (err.statusCode === 429) handleRateLimit('history', err.message);
         logToFile(`[Route] catch-up failed for ${trackerId}: ${err.message}`);
@@ -1087,6 +1174,9 @@ async function pollTrackers() {
                 if (isNewFix) {
                     logToFile(`[Poll] New position for ${trackerId}: ${lat.toFixed(5)}, ${lng.toFixed(5)} (${new Date(position.time * 1000).toLocaleTimeString()})`);
                     noteLiveFix(trackerId, prev, position.time);   // fixes seconds apart = LIVE really running
+                    const battery = payload.hardware.battery_level;
+                    await saveLocationHistory(trackerId, [{ lat, lng, time: position.time, altitude: position.altitude, accuracy,
+                                                            battery: typeof battery === 'number' ? battery : null }]);
                     await catchUpRoute(trackerId, position.time);  // route points recorded between batch uploads
                 }
                 // Check zones on every poll with the latest accepted position, not only on new fixes:
@@ -1181,6 +1271,8 @@ server.listen(PORT, async () => {
     await loadSettings();
     checkVaccineReminders();
     setInterval(checkVaccineReminders, VAX_CHECK_MS);
+    cleanLocationHistory();
+    setInterval(cleanLocationHistory, 60 * MINUTE_MS);
 
     try {
         await getDB(); // test DB connection

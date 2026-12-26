@@ -76,7 +76,7 @@ The `.htaccess` file includes:
 
 - **Frontend:** http://localhost/tractive/
 - **API:** http://localhost:3002/
-- **API Docs (Swagger):** http://localhost:3002/api
+- **API Docs (Swagger):** http://localhost/pawsandpixels/api-docs
 - **Database:** phpMyAdmin at http://localhost/phpmyadmin
 
 ## Notes

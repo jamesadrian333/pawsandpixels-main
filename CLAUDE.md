@@ -46,13 +46,16 @@ Pet GPS tracking site (capstone). PHP + MySQL on XAMPP, plus a Node.js server fo
   fixes (gap > 90 s) and checks each point against the zones in time order, so alerts get the real
   time/place (`createdAt` = point time). Points fully between two samples (e.g. a small zone passed by car)
   can still be missed; only LIVE or bigger zones (50-100 m) catch those.
+- Location history: server.js `saveLocationHistory()` saves every accepted fix and the catch-up route points in table `location_history`
+  (auto-created; one row per pet + time). Rows older than `locationHistoryDays` (90) are deleted hourly. The history route reads Tractive
+  first and uses this table only when that fails (`source`: 'tractive' or 'database').
 - LIVE keep-alive: Go Live goes through server.js `setLive()`; `keepLiveAlive()` re-sends every 60 s while
   Tractive says "pending", renews before its 300 s timeout while active, and switches LIVE off after 10 min
   with no page open for that pet. State 'off'|'pending'|'active' is sent as `live-status`. Positions are
   read every `livePollSeconds` (5) only while LIVE is active; watch the log for 429s.
   Live Track shows "Waking tracker…" / "● LIVE", a red trail, a LIVE tag on the marker, and glides the marker.
 - server.js HTTP routes: `/tracker/:id/light/on|off`, `/tracker/:id/sound/on|off`,
-  `/tracker/:id/history?from=&to=`. Browsers reach them through `api/tracker.php` (Apache → 127.0.0.1:3002).
+  `/tracker/:id/history?from=&to=`, `/tracker/:id/status` (connection, position, battery; no Tractive request). Browsers reach them through `api/tracker.php` (Apache → 127.0.0.1:3002).
 
 ## Login / users
 - Login "Remember me": ticked = login lasts 30 days, not ticked = 1 day (`createSessionToken($db, $uid, $days)`).
@@ -98,7 +101,7 @@ Pet GPS tracking site (capstone). PHP + MySQL on XAMPP, plus a Node.js server fo
 - `src/entities/geofence/lib/zone.js`: `zoneContains()` and `zoneColor()`; zones on Geofences and Home are green with the pet inside, red outside, the main brand color before the first position.
 - Vaccinations: `api/vaccinations.php` (login + pet ownership; table `pet_vaccinations` auto-created).
   Shown in the My Pets pet pop-up, tab "Vaccination Records". Status: Overdue / Due Soon (≤30 days) / Up to Date.
-  Next due date can be edited (PATCH). Vaccines due today or within 3 days show in the navbar bell and pop up once
+  PATCH edits name, date given and next due (the page only edits next due). Vaccines due today or within 3 days show in the navbar bell and pop up once
   (Home, Live Track, Geofences) via `alert-bell.js` + `?dueSoon=1`. Read state is per device (localStorage).
   With the site closed: server.js `checkVaccineReminders()` (on start, then hourly) sends one push per record + due date; table
   `vaccine_reminders_sent` (auto-created) marks it only after a device received it. Needs server.js running and notifications turned on (Geofences page).
@@ -164,7 +167,7 @@ Pet GPS tracking site (capstone). PHP + MySQL on XAMPP, plus a Node.js server fo
 - Login fix is new and untested on the real DB. After it: log in again, then move old pets
   off Test User: `UPDATE pets SET ownerId = 5 WHERE ownerId = 1; UPDATE geofences SET userId = 5 WHERE userId = 1;`
 - Phone/HTTPS setup and Socket.IO proxy are untested.
-- `api/geofence` (list, single, create, delete) needs login and only touches the user's own zones
+- `api/geofence` (list, single, create, edit, delete) needs login and only touches the user's own zones
   (created by them or on one of their pets). Delete also removes that zone's `geofence_alerts`.
   Max 5 zones per user across all pets (setting `maxZonesPerUser`; create returns 409, the list reply sends `limit` to the page).
 - Live socket: pages send the login token (`io(..., { auth: { token } })`); server.js checks it against

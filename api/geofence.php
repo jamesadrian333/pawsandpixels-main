@@ -5,12 +5,13 @@
  * GET    /api/geofence           → list your geofences (?petId= for one pet)
  * GET    /api/geofence/{id}      → one of your geofences
  * POST   /api/geofence           → create a geofence on one of your pets
+ * PUT    /api/geofence/{id}      → edit one of your geofences (send only what changes; PATCH does the same)
  * DELETE /api/geofence/{id}      → delete one of your geofences (and its alerts)
  */
 
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, DELETE, OPTIONS');
+header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(200); exit; }
@@ -241,6 +242,76 @@ if ($method === 'POST') {
         $newId = $db->lastInsertId();
         http_response_code(201);
         echo json_encode(['status' => 201, 'message' => 'Geofence created', 'data' => ['id' => $newId]]);
+    } catch (PDOException $e) {
+        error_log('geofence: ' . $e->getMessage());
+        http_response_code(500);
+        echo json_encode(['status' => 500, 'message' => 'Database error. Please try again.']);
+    }
+    exit;
+}
+
+// PUT / PATCH — edit a geofence: name, isActive, alertOnExit, alertOnEntry and its area. Fields left out stay as they are.
+if ($method === 'PUT' || $method === 'PATCH') {
+    $uid = requireUserId($db);
+    $bad = function ($message) {
+        http_response_code(400);
+        echo json_encode(['status' => 400, 'message' => $message]);
+        exit;
+    };
+    if (!$id) $bad('Geofence ID required');
+    $data = json_decode(file_get_contents('php://input'), true) ?: [];
+
+    try {
+        // Only your own zone (someone else's looks like "not found")
+        $stmt = $db->prepare("SELECT g.* FROM geofences g LEFT JOIN pets p ON p.id = g.petId
+                              WHERE g.id = :id AND " . OWNS_ZONE . " LIMIT 1");
+        $stmt->execute([':id' => $id, ':uid' => $uid]);
+        $zone = $stmt->fetch();
+        if (!$zone) {
+            http_response_code(404);
+            echo json_encode(['status' => 404, 'message' => 'Geofence not found']);
+            exit;
+        }
+
+        $set = [];
+        if (isset($data['name'])) {
+            $set['name'] = is_string($data['name']) ? trim($data['name']) : '';
+            if ($set['name'] === '' || mb_strlen($set['name']) > 100) $bad('Enter a zone name (up to 100 characters).');
+        }
+        foreach (['isActive', 'alertOnExit', 'alertOnEntry'] as $f) {
+            if (isset($data[$f])) $set[$f] = $data[$f] ? 1 : 0;
+        }
+
+        // The area is checked as a whole, so a zone can't end up half circle, half polygon
+        if (array_intersect(['shape', 'centerLat', 'centerLng', 'radius', 'coordinates'], array_keys($data))) {
+            $validPoint = function ($lat, $lng) {
+                return is_numeric($lat) && is_numeric($lng) && abs($lat) <= 90 && abs($lng) <= 180;
+            };
+            $shape = $data['shape'] ?? $zone['shape'];
+            if ($shape === 'circle') {
+                $lat    = $data['centerLat'] ?? $zone['centerLat'];
+                $lng    = $data['centerLng'] ?? $zone['centerLng'];
+                $radius = $data['radius']    ?? $zone['radius'];
+                if (!$validPoint($lat, $lng))                    $bad('The center of the circle is not valid.');
+                if (!is_numeric($radius) || (int)$radius < 1)    $bad('The radius must be at least 1 meter.');
+                $set += ['shape' => 'circle', 'centerLat' => $lat, 'centerLng' => $lng, 'radius' => (int)$radius, 'coordinates' => null];
+            } elseif ($shape === 'polygon') {
+                $points = $data['coordinates'] ?? json_decode((string)$zone['coordinates'], true);
+                if (!is_array($points) || count($points) < 3)    $bad('A polygon needs at least 3 corners.');
+                foreach ($points as $p) {
+                    if (!is_array($p) || !$validPoint($p['lat'] ?? null, $p['lng'] ?? null)) $bad('A corner of the polygon is not valid.');
+                }
+                $set += ['shape' => 'polygon', 'centerLat' => null, 'centerLng' => null, 'radius' => null, 'coordinates' => json_encode(array_values($points))];
+            } else {
+                $bad('Shape must be circle or polygon.');
+            }
+        }
+        if (!$set) $bad('No fields to update');
+
+        // Column names come from the fixed list above, never from the request
+        $columns = implode(', ', array_map(function ($c) { return "$c = :$c"; }, array_keys($set)));
+        $db->prepare("UPDATE geofences SET $columns WHERE id = :id")->execute($set + ['id' => $id]);
+        echo json_encode(['status' => 200, 'message' => 'Geofence updated']);
     } catch (PDOException $e) {
         error_log('geofence: ' . $e->getMessage());
         http_response_code(500);

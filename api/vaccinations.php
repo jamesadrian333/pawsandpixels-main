@@ -4,7 +4,7 @@
  * GET    /api/vaccinations.php?petId=5   → that pet's vaccinations
  * GET    /api/vaccinations.php?dueSoon=1 → your pets' vaccinations due today or within your reminder days
  * POST   /api/vaccinations.php           → add one { petId, name, dateGiven, nextDue? }
- * PATCH  /api/vaccinations.php?id=12     → change the next due date { nextDue } (empty = none)
+ * PATCH  /api/vaccinations.php?id=12     → edit one { name?, dateGiven?, nextDue? }; fields left out stay as they are (nextDue empty = none)
  * DELETE /api/vaccinations.php?id=12     → delete one
  * Dates are YYYY-MM-DD. The table is created automatically on first use.
  */
@@ -102,20 +102,28 @@ try {
     if ($method === 'PATCH') {
         $id      = (int)($_GET['id'] ?? 0);
         $in      = json_decode(file_get_contents('php://input'), true) ?: [];
-        $nextDue = ($in['nextDue'] ?? '') === '' ? null : $in['nextDue'];
-        if ($nextDue !== null && !validDate($nextDue)) reply(400, ['message' => 'Enter a valid "Next due" date.']);
 
         // Only a record on one of your own pets (someone else's looks like "not found")
-        $s = $db->prepare("SELECT v.dateGiven FROM pet_vaccinations v JOIN pets p ON p.id = v.petId
+        $s = $db->prepare("SELECT v.name, v.dateGiven, v.nextDue FROM pet_vaccinations v JOIN pets p ON p.id = v.petId
                            WHERE v.id = :id AND p.ownerId = :u");
         $s->execute([':id' => $id, ':u' => $uid]);
-        $dateGiven = $s->fetchColumn();
-        if ($dateGiven === false) reply(404, ['message' => 'Vaccination record not found']);
+        $old = $s->fetch(PDO::FETCH_ASSOC);
+        if (!$old) reply(404, ['message' => 'Vaccination record not found']);
+        if (!array_intersect(['name', 'dateGiven', 'nextDue'], array_keys($in))) reply(400, ['message' => 'No fields to update']);
+
+        $name      = trim($in['name'] ?? $old['name']);
+        $dateGiven = $in['dateGiven'] ?? $old['dateGiven'];
+        $nextDue   = array_key_exists('nextDue', $in) ? $in['nextDue'] : $old['nextDue'];
+        if ($nextDue === '') $nextDue = null;
+        if ($name === '' || mb_strlen($name) > 120)    reply(400, ['message' => 'Enter the vaccine name (up to 120 characters).']);
+        if (!validDate($dateGiven))                    reply(400, ['message' => 'Enter a valid "Date given".']);
+        if ($dateGiven > $db->query("SELECT CURDATE()")->fetchColumn()) reply(400, ['message' => '"Date given" cannot be in the future.']);
+        if ($nextDue !== null && !validDate($nextDue)) reply(400, ['message' => 'Enter a valid "Next due" date.']);
         if ($nextDue !== null && $nextDue <= $dateGiven) reply(400, ['message' => '"Next due" must be after "Date given".']);
 
-        $s = $db->prepare("UPDATE pet_vaccinations SET nextDue = :d WHERE id = :id");
-        $s->execute([':d' => $nextDue, ':id' => $id]);
-        reply(200, ['message' => 'Next due date updated']);
+        $s = $db->prepare("UPDATE pet_vaccinations SET name = :n, dateGiven = :g, nextDue = :d WHERE id = :id");
+        $s->execute([':n' => $name, ':g' => $dateGiven, ':d' => $nextDue, ':id' => $id]);
+        reply(200, ['message' => 'Vaccination updated']);
     }
 
     if ($method === 'DELETE') {

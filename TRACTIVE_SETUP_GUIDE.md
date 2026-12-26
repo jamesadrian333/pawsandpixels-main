@@ -78,7 +78,7 @@ Swagger provides **interactive API documentation** where you can:
 ### Using Swagger UI
 
 1. **Browse Endpoints**
-   - Endpoints are organized by category (Pets, Authentication)
+   - Endpoints are organized by category (Accounts, Pets, Vaccinations, Geofences, Tracker, QR scans, Push notifications, Admin)
    - Click any endpoint to expand details
 
 2. **Try It Out**
@@ -89,7 +89,8 @@ Swagger provides **interactive API documentation** where you can:
 
 3. **Authorize Requests**
    - Click the "Authorize" button (🔒 icon)
-   - Enter your JWT token from login
+   - Run **Log in** (or **Admin log in**) and copy the token from the reply
+   - Paste it into BearerAuth (or AdminToken for the Admin endpoints)
    - This authenticates all subsequent requests
 
 ---

@@ -1,6 +1,6 @@
 <?php
 /**
- * Proxy for tracker commands (light / sound / history).
+ * Proxy for tracker commands (light / sound / live / history / status).
  * The browser calls this file on Apache; PHP forwards the request to the
  * Node tracker server on this same computer (port 3002). This avoids
  * firewall / CORS problems when the site is opened from another device.
@@ -8,11 +8,12 @@
  *   api/tracker.php?path=/tracker/OIISRLCX/light/on
  *   api/tracker.php?path=/tracker/OIISRLCX/live/on
  *   api/tracker.php?path=/tracker/OIISRLCX/history&from=...&to=...
+ *   api/tracker.php?path=/tracker/OIISRLCX/status
  */
 header('Content-Type: application/json');
 
 $path = $_GET['path'] ?? '';
-if (!preg_match('#^/tracker/([A-Za-z0-9]+)/((light|sound|live)/(on|off)|history)$#', $path, $pm)) {
+if (!preg_match('#^/tracker/([A-Za-z0-9]+)/((light|sound|live)/(on|off)|history|status)$#', $path, $pm)) {
     http_response_code(400);
     echo json_encode(['ok' => false, 'error' => 'Invalid tracker path']);
     exit;
