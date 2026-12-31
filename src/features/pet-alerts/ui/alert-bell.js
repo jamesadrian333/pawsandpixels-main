@@ -11,6 +11,7 @@
  *   up once. Read/shown state is kept per device in localStorage, by record id + due date, so
  *   changing a due date alerts again.
  * - Also lists QR tag scans from finders (api/qr-scan.php); read state is saved on the server.
+ * - All kinds are listed together, newest first, by `at` (seconds): when it happened, or when a vaccine's reminder started.
  */
 (function () {
   let lastVaccines = [];
@@ -118,9 +119,6 @@
     return item;
   }
 
-  // createdAt comes as "YYYY-MM-DD HH:MM:SS(.ffffff)" in the server's local time
-  const toDate = s => new Date(String(s).replace(' ', 'T').slice(0, 19));
-
   function timeAgo(d) {
     const s = Math.round((Date.now() - d.getTime()) / 1000);
     if (s < 60) return 'just now';
@@ -146,12 +144,13 @@
       list.innerHTML = '<div class="alert-menu-empty">No alerts yet. Exits and entries will show here.</div>';
       return;
     }
-    scans.filter(s => !s.isRead).forEach(s => list.appendChild(scanItem(s)));   // unread finds first: most urgent
-    vaccines.forEach(v => list.appendChild(vaccineItem(v, readVax.includes(vaxKey(v)))));
-    scans.filter(s => s.isRead).forEach(s => list.appendChild(scanItem(s)));
+    const rows = [
+      ...scans.map(s => ({ at: s.at, item: scanItem(s) })),
+      ...vaccines.map(v => ({ at: v.at, item: vaccineItem(v, readVax.includes(vaxKey(v))) }))
+    ];
     alerts.slice(0, APP_CONFIG.bellMax).forEach(a => {
       const exit = a.alertType === 'exit';
-      const when = toDate(a.createdAt);
+      const when = new Date(a.at * 1000);
       const params = new URLSearchParams({
         pet: a.petId, alert: a.id, type: a.alertType, zone: a.geofenceName || '',
         at: Math.floor(when.getTime() / 1000), lat: a.latitude, lng: a.longitude
@@ -185,8 +184,10 @@
         if (!a.isRead) { try { await call('?read=' + a.id, 'PATCH'); } catch (_) {} }
         location.href = item.href;
       });
-      list.appendChild(item);
+      rows.push({ at: a.at, item });
     });
+    rows.sort((x, y) => y.at - x.at);   // newest on top
+    list.append(...rows.map(r => r.item));
   }
 
   async function refresh() {

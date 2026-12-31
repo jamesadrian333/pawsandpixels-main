@@ -80,7 +80,7 @@ if ($method === 'GET' && isset($_GET['alerts'])) {
     try {
         $unreadOnly = ($_GET['unreadOnly'] ?? '') === 'true';
         $stmt = $db->prepare(
-            "SELECT a.*, g.name as geofenceName, p.name as petName
+            "SELECT a.*, UNIX_TIMESTAMP(a.createdAt) AS at, g.name as geofenceName, p.name as petName
              FROM geofence_alerts a
              LEFT JOIN geofences g ON g.id = a.geofenceId
              LEFT JOIN pets p ON p.id = a.petId

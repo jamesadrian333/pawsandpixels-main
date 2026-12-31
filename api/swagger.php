@@ -202,7 +202,7 @@ $paths = [
       ['params' => [param('query', 'id', 'Vaccination ID')]]),
   ],
   '/vaccinations.php?dueSoon=1' => ['get' => endpoint('Vaccinations', 'Vaccinations due soon, all your pets', 'user',
-    ['data' => listOf(obj(['id' => 1, 'petId' => 1, 'petName' => 'Max', 'name' => 'Anti-Rabies', 'nextDue' => $date, 'daysLeft' => 3]))], [],
+    ['data' => listOf(obj(['id' => 1, 'petId' => 1, 'petName' => 'Max', 'name' => 'Anti-Rabies', 'nextDue' => $date, 'daysLeft' => 3, 'at' => 1767225600]))], [],
     ['description' => 'Uses your reminder days. Empty if you turned vaccine reminders off.'])],
 
   // Geofences
@@ -410,7 +410,7 @@ $swagger = [
       'Geofence' => obj(['id' => 1] + $zoneFields + ['userId' => 1, 'petName' => 'Max', 'isActive' => true, 'createdAt' => '2026-01-15 10:00:00']),
       'GeofenceAlert' => obj(['id' => 1, 'geofenceId' => 1, 'petId' => 1, 'userId' => 1, 'alertType' => ['type' => 'string', 'enum' => ['exit', 'entry']],
                               'latitude' => '14.59950000', 'longitude' => '120.98420000', 'message' => 'Max left Home', 'isRead' => false,
-                              'createdAt' => '2026-01-15 10:00:00', 'geofenceName' => 'Home', 'petName' => 'Max']),
+                              'createdAt' => '2026-01-15 10:00:00', 'at' => 1768442400, 'geofenceName' => 'Home', 'petName' => 'Max']),
       'QrScan' => obj(['id' => 1, 'petId' => 1, 'petName' => 'Max', 'latitude' => ['type' => 'string', 'nullable' => true], 'longitude' => ['type' => 'string', 'nullable' => true],
                        'accuracy' => ['type' => 'integer', 'nullable' => true], 'message' => 'Your dog is at the park.', 'finderName' => ['type' => 'string', 'nullable' => true],
                        'finderPhone' => ['type' => 'string', 'nullable' => true], 'isRead' => 0, 'at' => ['type' => 'integer', 'example' => 1767225600, 'description' => 'Unix seconds']]),

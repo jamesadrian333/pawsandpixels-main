@@ -59,8 +59,10 @@ try {
         if (!$prefs['vaccineReminders']) reply(200, ['data' => []]);
         $days  = (int)($prefs['vaccineReminderDays'] ?? setting('vaccineReminderDays'));
         // Days counted by MySQL (follows this PC's clock); PHP here is set to Europe/Berlin
+        // at: when the reminder started ($days before the due date, or when a later record was added); the bell sorts by it
         $s = $db->prepare("SELECT v.id, v.petId, p.name AS petName, v.name, v.nextDue,
-                                  DATEDIFF(v.nextDue, CURDATE()) AS daysLeft
+                                  DATEDIFF(v.nextDue, CURDATE()) AS daysLeft,
+                                  UNIX_TIMESTAMP(GREATEST(v.createdAt, DATE_SUB(v.nextDue, INTERVAL $days DAY))) AS at
                            FROM pet_vaccinations v JOIN pets p ON p.id = v.petId
                            WHERE p.ownerId = :u AND p.isActive = 1
                              AND v.nextDue BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL $days DAY)
