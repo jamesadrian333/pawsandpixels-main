@@ -682,10 +682,8 @@ async function tractiveGet(path) {
 // Returns the tracker ID exactly as Tractive spells it (case-insensitive match).
 function assertKnownTracker(trackerId) {
     const t = trackers.find(t => t._id.toUpperCase() === String(trackerId).trim().toUpperCase());
-    if (!t) {
-        const known = trackers.map(t => t._id).join(', ') || 'none';
-        throw httpError(404, `Tracker "${trackerId}" is not on this Tractive account. Your tracker ID is: ${known}. Edit the pet and set its Tracker ID to that.`);
-    }
+    // Never list the real IDs here: any user with a wrong ID sees this message
+    if (!t) throw httpError(404, `No tracker found with ID "${trackerId}". Check the Tracker ID in Edit Pet.`);
     return t._id;
 }
 
@@ -1245,6 +1243,9 @@ io.on('connection', (socket) => {
                 return;
             }
             socket.join(trackerRoom(wanted));
+            // Is this a real tracker? (an empty list means we are not logged in to Tractive, so we can't tell)
+            const state = !trackers.length ? 'unavailable' : trackers.some(t => liveKey(t._id) === wanted) ? 'found' : 'not-found';
+            socket.emit('tracker-status', { trackerId: wanted, state });
             // Send the last known real position right away so the map isn't empty
             for (const [id, payload] of lastPayload) {
                 if (id.toUpperCase() === wanted) socket.emit('tracker-location', payload);

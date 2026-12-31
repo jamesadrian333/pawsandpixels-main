@@ -543,15 +543,19 @@
   // ═══════════════════════════════════════════════════════════════
   //  SOCKET
   // ═══════════════════════════════════════════════════════════════
+  function setStatus(text, online) {
+    document.getElementById('status-dot').className = 'status-dot ' + (online ? 'dot-online' : 'dot-offline');
+    document.getElementById('status-text').textContent = text;
+  }
+
   function connectWebSocket(trackerId) {
     if (socket) { socket.disconnect(); socket = null; }
 
     socket = openTrackerSocket();
 
     socket.on('connect', () => {
-      showToast('Connected to tracker', 'success');
-      document.getElementById('status-dot').className  = 'status-dot dot-online';
-      document.getElementById('status-text').textContent = 'Live';
+      // Only our own server is reached here; 'tracker-status' says whether the tracker itself is real
+      setStatus('Checking tracker…', false);
       document.getElementById('connect-btn').classList.add('d-none');
       document.getElementById('disconnect-btn').classList.remove('d-none');
       // Tell the server which tracker we want
@@ -580,11 +584,26 @@
       if (login) { socket.disconnect(); showToast('Your login has expired. Please log in again.', 'warning'); }
     });
 
+    // Server's answer: 'found' | 'not-found' (no such tracker on the Tractive account) | 'unavailable' (not logged in to Tractive)
+    socket.on('tracker-status', ({ state }) => {
+      if (state === 'found') {
+        setStatus('Connected', true);
+        showToast('Connected to tracker', 'success');
+      } else if (state === 'not-found') {
+        setStatus('Tracker not found', false);
+        showToast(`No tracker found with ID "${trackerId}". Check the Tracker ID in Edit Pet.`, 'warning');
+      } else {
+        setStatus('Tracker unavailable', false);
+        showToast('The tracker service is not available right now.', 'warning');
+      }
+    });
+
     socket.on('tracker-location', (data) => {
       const { location, hardware } = data;
       if (!location || !location.latlong) return;
       // Only this pet's own tracker (the server already limits it; this is a second check)
       if (String(data.trackerId).toUpperCase() !== String(trackerId).toUpperCase()) return;
+      setStatus('Connected', true);   // a position proves it, even after 'unavailable'
 
       const [lat, lng] = location.latlong;
       document.getElementById('latitude').textContent  = lat.toFixed(5);
@@ -639,7 +658,7 @@
     const id = (activePet?.trackerId || '').trim();
     if (!id) { showToast('This pet has no tracker linked. Edit the pet and add its Tracker ID.', 'warning'); return null; }
     if (!/^[A-Za-z0-9]+$/.test(id)) {
-      showToast(`"${id}" is not a valid Tractive tracker ID (letters and numbers only, e.g. OIISRLCX). Edit the pet to fix it.`, 'danger');
+      showToast(`"${id}" is not a valid Tractive tracker ID (letters and numbers only, e.g. ABCD1234). Edit the pet to fix it.`, 'danger');
       return null;
     }
     return id.toUpperCase();

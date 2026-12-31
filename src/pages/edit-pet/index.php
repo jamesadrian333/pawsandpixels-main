@@ -108,7 +108,7 @@
 
         <div class="mb-3">
           <label for="tracker-id" class="form-label">Tracker ID <span class="required">*</span></label>
-          <input type="text" class="form-control" id="tracker-id" required placeholder="e.g., OIISRLCX">
+          <input type="text" class="form-control" id="tracker-id" required placeholder="e.g., ABCD1234">
           <small class="text-muted">Enter the unique ID of your Tractive GPS tracker</small>
         </div>
 
