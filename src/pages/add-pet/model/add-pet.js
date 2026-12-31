@@ -61,6 +61,14 @@
         return;
       }
 
+      // Checked here because the file box is hidden, so the browser can't show its own "required" message
+      const photoFile = $('#pet-image')[0].files[0];
+      if (!photoFile) {
+        showToast('Please add a photo of your pet', 'error');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
       // Prepare pet data
       const petData = {
         name: name,
@@ -79,17 +87,14 @@
       // Disable submit button
       const submitBtn = $(this).find('button[type="submit"]');
 
-      // Upload the new photo first (if one was chosen), then save its link with the pet
-      const photoFile = $('#pet-image')[0].files[0];
-      if (photoFile) {
-        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Uploading photo...');
-        try {
-          petData.imageUrl = await PetPhoto.upload(photoFile);
-        } catch (err) {
-          showToast(`Photo upload failed: ${err.message}`, 'error');
-          submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Add Pet');
-          return;
-        }
+      // Upload the photo first, then save its link with the pet
+      submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Uploading photo...');
+      try {
+        petData.imageUrl = await PetPhoto.upload(photoFile);
+      } catch (err) {
+        showToast(`Photo upload failed: ${err.message}`, 'error');
+        submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Add Pet');
+        return;
       }
       submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Adding Pet...');
 

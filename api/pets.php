@@ -192,7 +192,7 @@ function createPet($db) {
     $data = json_decode(file_get_contents("php://input"), true);
 
     // Validate required fields
-    $requiredFields = ['name', 'type', 'breed', 'trackerId', 'gender', 'dateOfBirth', 'color', 'weight', 'medicalNotes'];
+    $requiredFields = ['name', 'type', 'breed', 'trackerId', 'gender', 'dateOfBirth', 'color', 'weight', 'medicalNotes', 'imageUrl'];
     foreach ($requiredFields as $field) {
       if (!isset($data[$field]) || (is_string($data[$field]) && trim($data[$field]) === '')) {
         http_response_code(400);
@@ -342,7 +342,7 @@ function updatePet($db, $petId) {
     foreach ($allowedFields as $field) {
       if (isset($data[$field])) {
         // Validate required fields if provided
-        if (in_array($field, ['name', 'type', 'breed', 'trackerId', 'gender', 'dateOfBirth', 'color', 'weight', 'medicalNotes'])) {
+        if (in_array($field, ['name', 'type', 'breed', 'trackerId', 'gender', 'dateOfBirth', 'color', 'weight', 'medicalNotes', 'imageUrl'])) {
           if (is_string($data[$field]) && trim($data[$field]) === '') {
             http_response_code(400);
             echo json_encode([

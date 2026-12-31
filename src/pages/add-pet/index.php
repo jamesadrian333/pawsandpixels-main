@@ -33,6 +33,7 @@
       <form id="add-pet-form">
         <!-- Pet Image -->
         <div class="text-center mb-4">
+          <label for="pet-image" class="form-label d-block">Pet Photo <span class="required">*</span></label>
           <div id="image-placeholder" class="pet-image-placeholder">
             <i class="bi bi-camera-fill"></i>
           </div>

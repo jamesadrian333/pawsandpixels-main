@@ -89,9 +89,9 @@ $petFields = [
   'medicalNotes'    => 'None',
   'isMicrochipped'  => false,
   'microchipNumber' => ['type' => 'string', 'nullable' => true],
-  'imageUrl'        => ['type' => 'string', 'nullable' => true, 'description' => 'From /upload-pet-image.php'],
+  'imageUrl'        => ['type' => 'string', 'example' => '/pawsandpixels/uploads/pets/pet_1.jpg', 'description' => 'The pet photo, from /upload-pet-image.php'],
 ];
-$petRequired = ['name', 'type', 'breed', 'trackerId', 'gender', 'dateOfBirth', 'color', 'weight', 'medicalNotes'];
+$petRequired = ['name', 'type', 'breed', 'trackerId', 'gender', 'dateOfBirth', 'color', 'weight', 'medicalNotes', 'imageUrl'];
 
 $zoneFields = [
   'name'         => 'Home',

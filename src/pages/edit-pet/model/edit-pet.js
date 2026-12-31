@@ -1,4 +1,5 @@
   let petId = null;
+  let hasPhoto = false;   // the pet already has a saved photo
 
   $(document).ready(function() {
     UnsavedGuard.watch('#edit-pet-form', "You haven't finished editing your pet details.");
@@ -66,7 +67,8 @@
             $('#microchip-number').val(pet.microchipNumber);
           }
 
-          if (pet.imageUrl) {
+          hasPhoto = !!pet.imageUrl;
+          if (hasPhoto) {
             $('#image-preview').attr('src', pet.imageUrl).removeClass('d-none');
             $('#image-placeholder').addClass('d-none');
           } else {
@@ -113,6 +115,14 @@
     $('#edit-pet-form').on('submit', async function(e) {
       e.preventDefault();
 
+      // Checked here because the file box is hidden, so the browser can't show its own "required" message
+      const photoFile = $('#pet-image')[0].files[0];
+      if (!photoFile && !hasPhoto) {
+        showToast('Please add a photo of your pet', 'error');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
       const petData = {
         name: $('#pet-name').val().trim(),
         type: $('#pet-type').val(),
@@ -130,7 +140,6 @@
       const submitBtn = $(this).find('button[type="submit"]');
 
       // Upload the new photo first (if one was chosen), then save its link with the pet
-      const photoFile = $('#pet-image')[0].files[0];
       if (photoFile) {
         submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Uploading photo...');
         try {
