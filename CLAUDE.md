@@ -53,7 +53,8 @@ Pet GPS tracking site (capstone). PHP + MySQL on XAMPP, plus a Node.js server fo
   Tractive says "pending", renews before its 300 s timeout while active, and switches LIVE off after 10 min
   with no page open for that pet. State 'off'|'pending'|'active' is sent as `live-status`. Positions are
   read every `livePollSeconds` (5) only while LIVE is active; watch the log for 429s.
-  Live Track shows "Waking tracker…" / "● LIVE", a red trail, a LIVE tag on the marker, and glides the marker.
+  Live Track shows "Waking tracker…" / "● LIVE", a red trail, a LIVE tag on the marker (tag, ring and paw circle: green inside a zone, red outside
+  all, brand color without zones), and glides the marker.
 - server.js HTTP routes: `/tracker/:id/light/on|off`, `/tracker/:id/sound/on|off`,
   `/tracker/:id/history?from=&to=`, `/tracker/:id/status` (connection, position, battery; no Tractive request). Browsers reach them through `api/tracker.php` (Apache → 127.0.0.1:3002).
 

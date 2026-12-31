@@ -272,17 +272,18 @@
     .info-section h6 { font-size: .95rem; font-weight: 700; margin-bottom: 8px; }
     .info-row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; font-size: .92rem; }
     .info-row:last-child { margin-bottom: 0; }
-    /* LIVE marker: pulsing red ring + "LIVE" tag */
+    /* LIVE marker: pulsing ring, "LIVE" tag and paw circle; --live-color is set by live-track.js (green inside a zone, red outside) */
     .pet-marker { position: relative; width: 34px; height: 34px; }
     .pet-marker .live-ring {
-      position: absolute; inset: -8px; border-radius: 50%; border: 3px solid var(--bad-solid);
+      position: absolute; inset: -8px; border-radius: 50%; border: 3px solid var(--live-color);
       animation: live-pulse 1.6s ease-out infinite; pointer-events: none;
     }
     .pet-marker .live-tag {
       position: absolute; top: -26px; left: 50%; transform: translateX(-50%); z-index: 2;
-      background: var(--bad-solid); color: var(--text); font: 800 10px/1 var(--font);
+      background: var(--live-color); color: var(--text); font: 800 10px/1 var(--font);
       padding: 3px 6px; border-radius: 6px;
     }
+    .pet-marker .live-tag + .map-tag { background: var(--live-color); }
     @keyframes live-pulse { 0% { transform: scale(.8); opacity: 1; } 100% { transform: scale(1.7); opacity: 0; } }
     #btn-live.active .action-state { font-weight: 700; }
     .last-good-btn { background: none; border: none; padding: 0; color: var(--action); font-weight: 600; text-decoration: underline dotted; }

@@ -1,5 +1,5 @@
 /**
- * Safe-zone checks for the maps (Home and Geofences). Needs Leaflet (L).
+ * Safe-zone checks for the maps (Home, Geofences and Live Track). Needs Leaflet (L).
  */
 // Is this position inside the zone? (same check as isInsideGeofence() in server.js)
 window.zoneContains = function (gf, lat, lng) {

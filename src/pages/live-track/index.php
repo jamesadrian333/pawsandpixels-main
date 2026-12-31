@@ -184,6 +184,7 @@ $petId = isset($_GET['pet']) ? (int)$_GET['pet'] : null;
   <script src="<?php echo asset('src/shared/auth/auth.js'); ?>"></script>
   <script src="<?php echo asset('src/shared/api/api.js'); ?>"></script>
   <script src="<?php echo asset('src/entities/pet/lib/pet-type.js'); ?>"></script>
+  <script src="<?php echo asset('src/entities/geofence/lib/zone.js'); ?>"></script>
   <script src="<?php echo asset('src/features/pet-alerts/ui/geofence-notify.js'); ?>"></script>
 
   <script>

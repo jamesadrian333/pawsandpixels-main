@@ -17,6 +17,7 @@
   let userMarker = null;
   let activePet = null;
   let currentPetPos = null;
+  let petZones = [];   // this pet's safe zones, for the color of the LIVE marker
   let currentUserPos = null;
   let connectionLine = null;
   let lastRoutedUserPos = null;
@@ -119,6 +120,7 @@
     setTimeout(() => { if (map) map.invalidateSize(); }, 200);
 
     connectWebSocket(pet.trackerId);
+    loadPetZones(pet.id);
     loadAlerts();
     startUserTracking();
   }
@@ -403,11 +405,32 @@
     if (lastGoodMarker) lastGoodMarker.openPopup();
   });
 
-  // Pet marker; while LIVE is running it gets a pulsing red ring and a "LIVE" tag
+  async function loadPetZones(petId) {
+    petZones = [];
+    paintLiveMarker();
+    try {
+      const r = await API.get('/geofence');
+      if (activePet?.id !== petId) return;   // another pet was opened meanwhile
+      petZones = (r.data || []).filter(z => String(z.petId) === String(petId) && z.isActive);
+    } catch (_) {}   // the marker keeps the brand color
+    paintLiveMarker();
+  }
+
+  // Green = inside at least one safe zone, red = outside all of them, brand color = no zones or no position yet
+  function liveColor() {
+    if (!petZones.length || !currentPetPos) return APP_CONFIG.colorPrimary;
+    return zoneColor(petZones.find(z => zoneContains(z, ...currentPetPos)) || petZones[0], currentPetPos);
+  }
+
+  function paintLiveMarker() {
+    marker?.getElement()?.querySelector('.pet-marker').style.setProperty('--live-color', liveColor());
+  }
+
+  // Pet marker; while LIVE is running its circle, pulsing ring and "LIVE" tag are in liveColor()
   function petMarkerIcon() {
     const live = liveState === 'active';
     return L.divIcon({
-      html: `<div class="pet-marker">${live ? '<span class="live-ring"></span><span class="live-tag">LIVE</span>' : ''}
+      html: `<div class="pet-marker" style="--live-color:${liveColor()}">${live ? '<span class="live-ring"></span><span class="live-tag">LIVE</span>' : ''}
                <div class="map-tag"><i class="paw" aria-hidden="true"></i></div></div>`,
       iconSize: [34,34], iconAnchor: [17,17], popupAnchor: [0,-24], className: ''
     });
@@ -451,6 +474,7 @@
       });
     }
     currentPetPos = [lat, lng];
+    paintLiveMarker();
     updateConnectionLine();
   }
 

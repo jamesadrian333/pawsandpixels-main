@@ -335,6 +335,9 @@ function updatePet($db, $petId) {
       $data['showOwnerPhone'] = $data['showOwnerPhone'] ? 1 : 0;
     }
 
+    // PHP turns false into empty text, which a strict database (the Droplet) refuses for this 0/1 column
+    if (isset($data['isMicrochipped'])) $data['isMicrochipped'] = $data['isMicrochipped'] ? 1 : 0;
+
     $allowedFields = ['name', 'type', 'breed', 'trackerId', 'gender', 'dateOfBirth', 'color', 'weight', 'medicalNotes', 'isMicrochipped', 'microchipNumber', 'imageUrl', 'showOwnerPhone'];
     foreach ($allowedFields as $field) {
       if (isset($data[$field])) {
