@@ -375,6 +375,7 @@ $trackerGuide = <<<MD
 | `geofence-alert` | server → page | The pet left or entered a safe zone |
 | `signal-alert` | server → page | `{ type, petId, petName, accuracy, message, lastGood }`: weak or restored |
 | `qr-scan` | server → page | `{ type, petId, petName, message, link }`: someone scanned the QR tag |
+| `tracker-status` | server → page | `{ trackerId, state }`: `found`, `not-found` or `unavailable` (not logged in to Tractive) |
 | `tracker-error` | server → page | `{ message }` |
 
 **Internal server.js routes**, only answered on the server itself: `POST /settings/reload`, `POST /tractive/test`, `POST /qr-scan/{id}`.
